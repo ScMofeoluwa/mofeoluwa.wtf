@@ -7,12 +7,11 @@ import icon from "astro-icon";
 import robotsTxt from "astro-robots-txt";
 import webmanifest from "astro-webmanifest";
 import { defineConfig, envField } from "astro/config";
-import { expressiveCodeOptions } from "./src/site.config";
-import { siteConfig } from "./src/site.config";
+import { expressiveCodeOptions, siteConfig } from "./src/site.config";
 
 // Remark plugins
-import remarkDirective from "remark-directive"; /* Handle ::: directives as nodes */
-import { remarkAdmonitions } from "./src/plugins/remark-admonitions"; /* Add admonitions */
+import remarkDirective from "remark-directive";
+import { remarkAdmonitions } from "./src/plugins/remark-admonitions";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time";
 
 // Rehype plugins
@@ -21,11 +20,10 @@ import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeExternalLinks from "rehype-external-links";
 import rehypeUnwrapImages from "rehype-unwrap-images";
 
-// https://astro.build/config
 export default defineConfig({
 	site: siteConfig.url,
-	image: {
-		domains: [""],
+	redirects: {
+		"/posts/hereoku-bash/": "/posts/heroku-bash/",
 	},
 	integrations: [
 		expressiveCode(expressiveCodeOptions),
@@ -34,15 +32,14 @@ export default defineConfig({
 		mdx(),
 		robotsTxt(),
 		webmanifest({
-			// See: https://github.com/alextim/astro-lib/blob/main/packages/astro-webmanifest/README.md
 			name: siteConfig.title,
-			short_name: "Astro_Cactus", // optional
+			short_name: "Mofeoluwa",
 			description: siteConfig.description,
 			lang: siteConfig.lang,
-			icon: "public/icon.jpeg", // the source for generating favicon & icons
+			icon: "public/icon.jpeg",
 			icons: [
 				{
-					src: "icons/apple-touch-icon.png", // used in src/components/BaseHead.astro L:26
+					src: "icons/apple-touch-icon.png",
 					sizes: "180x180",
 					type: "image/png",
 				},
@@ -58,8 +55,8 @@ export default defineConfig({
 				},
 			],
 			start_url: "/",
-			background_color: "#1d1f21",
-			theme_color: "#2bbc8a",
+			background_color: "#0d0d0e",
+			theme_color: "#d13b2e",
 			display: "standalone",
 			config: {
 				insertFaviconLinks: false,
@@ -88,7 +85,6 @@ export default defineConfig({
 			},
 		},
 	},
-	// https://docs.astro.build/en/guides/prefetch/
 	prefetch: true,
 	vite: {
 		optimizeDeps: {

@@ -1,9 +1,7 @@
 ---
 import { type CollectionEntry, render } from "astro:content";
-
 import Masthead from "@/components/blog/Masthead.astro";
 import TOC from "@/components/blog/TOC.astro";
-
 import BaseLayout from "./Base.astro";
 
 interface Props {
@@ -18,61 +16,101 @@ const { headings, remarkPluginFrontmatter } = await render(post);
 const readingTime: string = remarkPluginFrontmatter.readingTime;
 ---
 
-<BaseLayout
-	meta={{
-		articleDate,
-		description,
-		ogImage: socialImage,
-		title,
-	}}
->
-	<article class="grow break-words" data-pagefind-body>
-		<div id="blog-hero" class="mb-12"><Masthead content={post} readingTime={readingTime} /></div>
-		<div class="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between lg:gap-12">
-			{!!headings.length && <TOC headings={headings} />}
-			<div
-				class="grow max-w-none prose prose-sm prose-headings:font-semibold prose-headings:text-accent-2 prose-headings:before:absolute prose-headings:before:-ms-4 prose-headings:before:text-gray-600 prose-headings:hover:before:text-accent sm:prose-headings:before:content-['#'] sm:prose-th:before:content-none"
-			>
-				<slot />
-			</div>
+<BaseLayout meta={{ articleDate, description, ogImage: socialImage, title }}>
+	<div
+		aria-hidden="true"
+		class="fixed top-0 left-0 z-50 h-[2px] w-0 bg-[var(--accent)]"
+		id="read-progress"
+	></div>
+
+	<article class="pb-10 break-words" data-pagefind-body>
+		<div class="mb-8 border-b border-[var(--soft-line)] pb-6" id="blog-hero">
+			<Masthead content={post} readingTime={readingTime} />
+		</div>
+		{!!headings.length && <TOC headings={headings} />}
+		<div class="article-prose prose max-w-none">
+			<slot />
 		</div>
 	</article>
+
+	<div class="mb-6 border-t border-[var(--soft-line)] pt-5">
+		<a class="font-mono text-xs text-[var(--muted)] hover:text-[var(--accent)]" href="/posts/">
+			← Back to all writing
+		</a>
+	</div>
+
 	<button
-		class="hover:border-link fixed end-4 bottom-8 z-90 flex h-10 w-10 translate-y-28 cursor-pointer items-center justify-center rounded-full border-2 border-transparent bg-zinc-200 text-3xl opacity-0 transition-all transition-discrete duration-300 data-[show=true]:translate-y-0 data-[show=true]:opacity-100 sm:end-8 sm:h-12 sm:w-12 dark:bg-zinc-700"
+		aria-label="Back to top"
+		class="fixed end-5 bottom-6 z-40 flex h-10 w-10 translate-y-20 cursor-pointer items-center justify-center border border-[var(--line)] bg-[var(--panel)] text-[var(--ink)] opacity-0 transition-all duration-200 hover:border-[var(--accent)] hover:text-[var(--accent)] data-[show=true]:translate-y-0 data-[show=true]:opacity-100"
 		data-show="false"
 		id="to-top-btn"
+		type="button"
 	>
-		<span class="sr-only">Back to top</span>
 		<svg
 			aria-hidden="true"
-			class="h-6 w-6"
+			class="h-4 w-4"
 			fill="none"
-			focusable="false"
 			stroke="currentColor"
 			stroke-width="2"
 			viewBox="0 0 24 24"
-			xmlns="http://www.w3.org/2000/svg"
 		>
-			<path d="M4.5 15.75l7.5-7.5 7.5 7.5" stroke-linecap="round" stroke-linejoin="round"></path>
+			<path d="M5 15l7-7 7 7" stroke-linecap="round" stroke-linejoin="round"></path>
 		</svg>
 	</button>
 </BaseLayout>
 
 <script>
-	const scrollBtn = document.getElementById("to-top-btn") as HTMLButtonElement;
-	const targetHeader = document.getElementById("blog-hero") as HTMLDivElement;
+	function initPostUX() {
+		const scrollBtn = document.getElementById("to-top-btn");
+		const hero = document.getElementById("blog-hero");
+		const bar = document.getElementById("read-progress");
 
-	function callback(entries: IntersectionObserverEntry[]) {
-		entries.forEach((entry) => {
-			// only show the scroll to top button when the heading is out of view
-			scrollBtn.dataset.show = (!entry.isIntersecting).toString();
-		});
+		if (scrollBtn && hero && scrollBtn.dataset.bound !== "true") {
+			scrollBtn.dataset.bound = "true";
+			scrollBtn.addEventListener("click", () => {
+				window.scrollTo({ top: 0, behavior: "smooth" });
+			});
+			const obs = new IntersectionObserver((entries) => {
+				entries.forEach((entry) => {
+					scrollBtn.dataset.show = String(!entry.isIntersecting);
+				});
+			});
+			obs.observe(hero);
+		}
+
+		if (bar) {
+			const updateProgress = () => {
+				const max = document.documentElement.scrollHeight - window.innerHeight;
+				const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+				bar.style.width = `${pct}%`;
+			};
+			updateProgress();
+			window.addEventListener("scroll", updateProgress, { passive: true });
+		}
+
+		// Scroll-spy active heading highlight in TOC
+		const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]"));
+		if (tocLinks.length) {
+			const headingEls = tocLinks
+				.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+				.filter((el): el is HTMLElement => Boolean(el));
+
+			const spy = new IntersectionObserver(
+				(entries) => {
+					const visible = entries.find((e) => e.isIntersecting);
+					if (!visible) return;
+					tocLinks.forEach((a) => {
+						const active = decodeURIComponent(a.hash.slice(1)) === visible.target.id;
+						a.classList.toggle("text-[var(--accent)]", active);
+						a.classList.toggle("font-medium", active);
+					});
+				},
+				{ rootMargin: "0px 0px -70% 0px" },
+			);
+			headingEls.forEach((el) => spy.observe(el));
+		}
 	}
 
-	scrollBtn.addEventListener("click", () => {
-		document.documentElement.scrollTo({ behavior: "smooth", top: 0 });
-	});
-
-	const observer = new IntersectionObserver(callback);
-	observer.observe(targetHeader);
+	initPostUX();
+	document.addEventListener("astro:after-swap", initPostUX);
 </script>

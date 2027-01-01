@@ -1,36 +1,188 @@
 ---
-import { type CollectionEntry, getCollection } from "astro:content";
-import PostPreview from "@/components/blog/PostPreview.astro";
+import { Image } from "astro:assets";
+import jiraiyaImg from "@/assets/jiraiya.jpg";
+import painImg from "@/assets/pain.jpg";
+import shikamaruImg from "@/assets/shikamaru.jpg";
+import yamiImg from "@/assets/yami.jpg";
 import { getAllPosts } from "@/data/post";
 import PageLayout from "@/layouts/Base.astro";
-import { collectionDateSort } from "@/utils/date";
+import { collectionDateSort, getFormattedDate } from "@/utils/date";
 
-// Posts
-const MAX_POSTS = 10;
-const allPosts = await getAllPosts();
-const allPostsByDate = allPosts
-	.sort(collectionDateSort)
-	.slice(0, MAX_POSTS) as CollectionEntry<"post">[];
+const allPosts = (await getAllPosts()).sort(collectionDateSort);
+const totalPosts = allPosts.length;
 ---
 
 <PageLayout meta={{ title: "Home" }}>
-	<section>
-		<h1 class="title mb-6">Konnichiwa 😼!</h1>
-		<p class="mb-4">
-			Hello there, fellow humans! Explore my world where programming meets creativity and musings on
-			life's little lessons — all while I level up and become a cracked chad!
-		</p>
+	{/* Hero */}
+	<section class="grid gap-8 border-b border-[var(--soft-line)] pb-9 sm:grid-cols-[1fr_132px] sm:items-start">
+		<div>
+			<div class="mb-3 flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wide text-[var(--muted)]">
+				<span class="inline-flex h-4.5 w-4.5 items-center justify-center border border-[var(--accent)] font-serif text-[10px] text-[var(--accent)]">
+					印
+				</span>
+				<span>hardwork is my only <button class="dotted-trigger" id="jutsu-btn" type="button">jutsu</button></span>
+			</div>
+
+			<h1 class="title mb-4 text-[clamp(2.5rem,6vw,3.6rem)]">
+				Mofeoluwa <em class="italic text-[var(--accent)]">Lijadu</em>
+			</h1>
+
+			<p class="max-w-[54ch] text-[15px] leading-[1.72] text-[var(--muted)]">
+				I go by <span class="font-medium text-[var(--ink)]">Mofẹ́olúwa Líjàdù</span> (<em>“I love
+					God”</em> in Yorùbá). I'm a Christian and a Golang engineer, currently
+				co-building{" "}
+				<a
+					class="prose-link inline-flex items-baseline gap-1 font-medium text-[var(--ink)]"
+					href="https://www.thecloaq.com"
+					rel="noreferrer noopener"
+					target="_blank"
+				>
+					<span class="inline-block h-2 w-2 translate-y-[-1px] rounded-[2px] bg-[var(--accent)]"></span>
+					theCloaq ↗
+				</a>
+				. I occasionally leave notes here on things I run into, and I plan to own a{" "}
+				<a class="dotted-trigger" href="/zoo/">zoo</a> one day.
+			</p>
+		</div>
+
+		{/* Offset wireframe manga panel stamp (tap to cycle Pain → Shikamaru) */}
+		<div class="flex items-center gap-4 sm:flex-col sm:items-end sm:gap-2">
+			<div class="relative inline-block">
+				<span
+					aria-hidden="true"
+					class="pointer-events-none absolute -end-1.5 -bottom-1.5 h-full w-full border border-[var(--line)]"
+				></span>
+				<button
+					aria-label="Cycle manga panel"
+					class="manga-stamp relative z-10 block h-20 w-16 cursor-pointer overflow-hidden border border-[var(--line)] bg-[var(--surface)] sm:h-32 sm:w-24"
+					id="stamp-btn"
+					title="Tap to swap panel"
+					type="button"
+				>
+					<Image
+						alt="Pain manga panel"
+						class="stamp-img h-full w-full object-cover object-top"
+						data-stamp-idx="0"
+						height={256}
+						loading="eager"
+						src={painImg}
+						width={192}
+					/>
+					<Image
+						alt="Shikamaru manga panel"
+						class="stamp-img hidden h-full w-full object-cover object-top"
+						data-stamp-idx="1"
+						height={256}
+						loading="lazy"
+						src={shikamaruImg}
+						width={192}
+					/>
+					<Image
+						alt="Jiraiya manga panel"
+						class="stamp-img hidden h-full w-full object-cover object-top"
+						data-stamp-idx="2"
+						height={256}
+						loading="lazy"
+						src={jiraiyaImg}
+						width={192}
+					/>
+					<Image
+						alt="Yami Sukehiro manga panel"
+						class="stamp-img hidden h-full w-full object-cover object-top"
+						data-stamp-idx="3"
+						height={256}
+						loading="lazy"
+						src={yamiImg}
+						width={192}
+					/>
+				</button>
+			</div>
+			<span
+				class="font-mono text-[10px] tracking-wider whitespace-nowrap text-[var(--muted)] uppercase sm:text-right"
+				id="stamp-caption"
+			>
+				pain · swap
+			</span>
+		</div>
 	</section>
-	<section class="mt-16">
-		<h2 class="title text-accent mb-6 text-xl"><a href="/posts/">Posts</a></h2>
-		<ul class="space-y-4" role="list">
+
+	{/* Chapters / Writing */}
+	<section class="mt-10 pb-8" id="writing">
+		<div class="section-kicker">
+			<span>Chapters / Writing</span>
+			<a class="prose-link" href="/posts/">View archive ({totalPosts}) →</a>
+		</div>
+		<ol class="divide-y divide-[var(--soft-line)]">
 			{
-				allPostsByDate.map((p) => (
-					<li class="grid gap-2 sm:grid-cols-[auto_1fr]">
-						<PostPreview post={p} />
-					</li>
-				))
+				allPosts.map((post, idx) => {
+					const num = String(totalPosts - idx).padStart(2, "0");
+					return (
+						<li>
+							<a
+								class="group grid grid-cols-[2.25rem_1fr] items-baseline gap-3 py-3.5 transition-transform duration-150 hover:translate-x-1 sm:grid-cols-[2.25rem_1fr_auto]"
+								data-astro-prefetch
+								href={`/posts/${post.id}/`}
+							>
+								<span class="font-mono text-[11px] text-[var(--accent)]">{num}</span>
+								<div>
+									<span class="font-medium text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
+										{post.data.title}
+									</span>
+									<span class="mt-0.5 block text-[13px] text-[var(--muted)]">
+										{post.data.description}
+									</span>
+								</div>
+								<span class="col-start-2 font-mono text-[11.5px] whitespace-nowrap text-[var(--muted)] sm:col-start-auto">
+									{getFormattedDate(post.data.publishDate, { month: "short", year: "numeric", day: undefined })}
+								</span>
+							</a>
+						</li>
+					);
+				})
 			}
-		</ul>
+		</ol>
 	</section>
 </PageLayout>
+
+<script>
+	const stampLabels = [
+		"pain · swap",
+		"shikamaru · swap",
+		"jiraiya · swap",
+		"yami · swap",
+	];
+	const jutsuLines = [
+		"jutsu",
+		"taijutsu",
+		"ninjutsu",
+		"genjutsu",
+	];
+
+	function initHome() {
+		const stampBtn = document.getElementById("stamp-btn");
+		const stampCap = document.getElementById("stamp-caption");
+		const stampImgs = Array.from(document.querySelectorAll<HTMLImageElement>(".stamp-img"));
+		if (stampBtn && stampImgs.length && stampBtn.dataset.bound !== "true") {
+			stampBtn.dataset.bound = "true";
+			let idx = 0;
+			stampBtn.addEventListener("click", () => {
+				idx = (idx + 1) % stampImgs.length;
+				stampImgs.forEach((img, i) => img.classList.toggle("hidden", i !== idx));
+				if (stampCap) stampCap.textContent = stampLabels[idx] ?? "";
+			});
+		}
+
+		const jutsuBtn = document.getElementById("jutsu-btn");
+		if (jutsuBtn && jutsuBtn.dataset.bound !== "true") {
+			jutsuBtn.dataset.bound = "true";
+			let jIdx = 0;
+			jutsuBtn.addEventListener("click", () => {
+				jIdx = (jIdx + 1) % jutsuLines.length;
+				jutsuBtn.textContent = jutsuLines[jIdx] ?? "jutsu";
+			});
+		}
+	}
+
+	initHome();
+	document.addEventListener("astro:after-swap", initHome);
+</script>

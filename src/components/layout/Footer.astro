@@ -1,27 +1,37 @@
 ---
-import { menuLinks, siteConfig } from "@/site.config";
-
 const year = new Date().getFullYear();
 ---
 
 <footer
-	class="mt-auto flex w-full flex-col items-center justify-center gap-y-2 pt-20 pb-4 text-center align-top font-semibold text-gray-600 sm:flex-row sm:justify-between sm:text-xs dark:text-gray-400"
+	class="mt-auto border-t border-[var(--line)] pt-5 font-mono text-[11.5px] text-[var(--muted)]"
 >
-	<div class="me-0 sm:me-4">
-		&copy; {siteConfig.author}
-		{year}<span class="inline-block">&nbsp;🚀&nbsp;</span>
+	<div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+		<p>
+			<strong class="font-medium text-[var(--ink)]">say hello:</strong>
+			<a class="prose-link ms-1" href="mailto:hello@mofeoluwa.wtf">hello@mofeoluwa.wtf</a>
+			<span class="mx-1.5 opacity-50">·</span>
+			<a
+				class="prose-link"
+				href="https://github.com/scmofeoluwa"
+				rel="noreferrer noopener"
+				target="_blank"
+			>
+				github ↗
+			</a>
+			<span class="mx-1.5 opacity-50">·</span>
+			<a
+				class="prose-link"
+				href="https://twitter.com/scmofeoluwa"
+				rel="noreferrer noopener"
+				target="_blank"
+			>
+				x ↗
+			</a>
+			<span class="mx-1.5 opacity-50">·</span>
+			<a class="prose-link" href="/rss.xml">rss</a>
+		</p>
+		<p class="opacity-80">
+			© {year} mofeoluwa · <span class="text-[var(--ink)]">arena</span>
+		</p>
 	</div>
-	<nav
-		aria-labelledby="footer_links"
-		class="flex gap-x-2 sm:gap-x-0 sm:divide-x sm:divide-gray-500"
-	>
-		<p id="footer_links" class="sr-only">More on this site</p>
-		{
-			menuLinks.map((link) => (
-				<a class="hover:text-global-text px-4 py-2 hover:underline sm:py-0" href={link.path}>
-					{link.title}
-				</a>
-			))
-		}
-	</nav>
 </footer>

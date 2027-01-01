@@ -3,25 +3,46 @@ import SocialList from "@/components/SocialList.astro";
 import PageLayout from "@/layouts/Base.astro";
 
 const meta = {
-	description: "I'm a starter theme for Astro.build",
+	description: "About Mofeoluwa Lijadu, Golang engineer and co-founder of theCloaq.",
 	title: "About",
 };
 ---
 
 <PageLayout meta={meta}>
-	<h1 class="title mb-6">About</h1>
-	<div class="prose prose-sm prose-cactus max-w-none">
+	<div class="mb-6">
+		<div class="section-kicker mb-5">
+			<span>Character Sheet</span>
+			<span>About</span>
+		</div>
+		<h1 class="title text-5xl">About</h1>
+	</div>
+
+	<div class="article-prose prose max-w-none pb-8">
 		<p>
-			I am Mofeoluwa Lijadu, a backend developer by profession, proficient in Golang and TypeScript.
-			Although my skill set is diverse, these days, I find myself primarily engrossed in Golang.
-			Additionally, I relish my leisure time as a meme connoisseur by choice.
+			I go by <strong>Mofẹ́olúwa Líjàdù</strong> (<em>“I love God”</em> in Yorùbá). I'm a Golang
+			engineer and co-founder of{" "}
+			<a href="https://www.thecloaq.com" rel="noreferrer noopener" target="_blank">theCloaq</a>.
 		</p>
-		<p>Here are my some of my interests:</p>
-		<ul class="list-inside list-disc">
-			<li>📘 Continuous Learning: Golang, System Design, Personal Finance</li>
-			<li>📺 Anime: From classics to the latest series, I'm a true enthusiast</li>
-			<li>⚽🏀 Sports: An ardent supporter of FC Barcelona & Golden State Warriors</li>
+
+		<p>Hardwork is my only jutsu. Outside code, a few things I keep coming back to:</p>
+		<ul>
+			<li>
+				<strong>Learning:</strong> Go, system design, theology, and personal finance
+			</li>
+			<li>
+				<strong>Anime:</strong> Started with <em>Naruto</em>, still watching whatever catches my eye
+				(<a href="/anime/">catalogue</a> ·{" "}
+				<a href="https://anilist.co/user/mofeoluwa/animelist" rel="noreferrer noopener" target="_blank">
+					AniList ↗
+				</a>)
+			</li>
+			<li>
+				<strong>Football:</strong> FC Barcelona
+			</li>
 		</ul>
-		<SocialList />
+
+		<div class="not-prose mt-8 border-t border-[var(--soft-line)] pt-6">
+			<SocialList />
+		</div>
 	</div>
 </PageLayout>

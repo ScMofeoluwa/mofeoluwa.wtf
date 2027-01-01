@@ -1,0 +1,117 @@
+---
+import { Image } from "astro:assets";
+import otterImg from "@/assets/otter.jpg";
+import hyenaImg from "@/assets/hyena.jpg";
+import owlImg from "@/assets/owl.jpg";
+import PageLayout from "@/layouts/Base.astro";
+
+const specimens = [
+	{
+		id: "hyena",
+		num: "01",
+		name: "Spotted Hyena",
+		latin: "Crocuta crocuta",
+		exhibit: "Savanna",
+		status: "First pick",
+		trait: "Apex tactician",
+		note: "Matriarchal, insanely smart, and criminally misunderstood. One of the strongest bite forces on land — they hunt far more than they scavenge, and that laugh isn't a joke.",
+		image: hyenaImg,
+		alt: "Minimalist ink illustration of a spotted hyena",
+	},
+	{
+		id: "otter",
+		num: "02",
+		name: "River Otter",
+		latin: "Lontra canadensis",
+		exhibit: "Riverbank",
+		status: "Mandatory",
+		trait: "Pure chaos",
+		note: "Don't let the whiskers fool you. Hyper-social, ridiculously clever, and built for water — they keep favorite rocks in a pouch and run the river like a tiny gang.",
+		image: otterImg,
+		alt: "Minimalist ink illustration of a river otter",
+	},
+	{
+		id: "owl",
+		num: "03",
+		name: "Great Horned Owl",
+		latin: "Bubo virginianus",
+		exhibit: "Woodland",
+		status: "Dream exhibit",
+		trait: "Silent flight",
+		note: "Completely silent wings thanks to serrated feathers, 270-degree neck rotation, and eyes locked like cameras. Zero wasted movement — pure night-shift precision.",
+		image: owlImg,
+		alt: "Minimalist ink illustration of a great horned owl",
+	},
+];
+
+const meta = {
+	description: "Field notes and early roster for the zoo I plan to own one day — starting with a hyena.",
+	title: "Future Zoo",
+};
+---
+
+<PageLayout meta={meta}>
+	<div class="mb-8 border-b border-[var(--soft-line)] pb-6">
+		<div class="section-kicker mb-5">
+			<span>Field Guide</span>
+			<span>{String(specimens.length).padStart(2, "0")} specimens</span>
+		</div>
+		<h1 class="title mb-3 text-5xl">Future Zoo</h1>
+		<p class="max-w-[54ch] text-[15px] text-[var(--muted)]">
+			Genuinely planning to own a zoo one day. This is the running roster — starting, non-negotiably,
+			with a <strong class="font-medium text-[var(--ink)]">hyena</strong>.
+		</p>
+	</div>
+
+	<div class="divide-y divide-[var(--soft-line)] pb-8">
+		{
+			specimens.map((s, idx) => (
+				<article
+					class="grid gap-6 py-8 sm:grid-cols-[190px_1fr] sm:items-center"
+					id={s.id}
+				>
+					<div class="zoo-plate mx-auto h-48 w-48 overflow-hidden sm:mx-0">
+						<Image
+							alt={s.alt}
+							class="zoo-sketch h-full w-full object-contain"
+							height={384}
+							loading={idx === 0 ? "eager" : "lazy"}
+							src={s.image}
+							width={384}
+						/>
+					</div>
+
+					<div>
+						<div class="mb-1.5 flex flex-wrap items-center gap-2 font-mono text-[10.5px] tracking-wider text-[var(--muted)] uppercase">
+							<span class="text-[var(--accent)]">Specimen {s.num}</span>
+							<span class="opacity-40">·</span>
+							<span>{s.exhibit}</span>
+						</div>
+
+						<div class="mb-2.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+							<h2 class="title text-[2.1rem] leading-none">{s.name}</h2>
+							<span class="font-serif text-base italic text-[var(--muted)]">{s.latin}</span>
+						</div>
+
+						<p class="max-w-[50ch] text-[14.5px] leading-relaxed text-[var(--muted)]">{s.note}</p>
+
+						<dl class="mt-4 grid grid-cols-3 gap-3 border-t border-[var(--soft-line)] pt-3 font-mono">
+							<div>
+								<dt class="text-[9.5px] tracking-wider text-[var(--muted)] uppercase">Habitat</dt>
+								<dd class="mt-0.5 text-[11.5px] text-[var(--ink)]">{s.exhibit}</dd>
+							</div>
+							<div>
+								<dt class="text-[9.5px] tracking-wider text-[var(--muted)] uppercase">Priority</dt>
+								<dd class="mt-0.5 text-[11.5px] text-[var(--ink)]">{s.status}</dd>
+							</div>
+							<div>
+								<dt class="text-[9.5px] tracking-wider text-[var(--muted)] uppercase">Energy</dt>
+								<dd class="mt-0.5 text-[11.5px] text-[var(--ink)]">{s.trait}</dd>
+							</div>
+						</dl>
+					</div>
+				</article>
+			))
+		}
+	</div>
+</PageLayout>

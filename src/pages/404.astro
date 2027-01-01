@@ -4,15 +4,21 @@ import errorImg from "@/assets/error.png";
 import PageLayout from "@/layouts/Base.astro";
 
 const meta = {
-	description: "Oops! It looks like this page is lost in space!",
-	title: "Oops! You found a missing page!",
+	description: "Oops! It looks like this page is lost in space.",
+	title: "404 — Lost in the Arena",
 };
 ---
 
 <PageLayout meta={meta}>
-	<div class="flex flex-col items-center text-center">
-		<h1 class="title mb-6">404 | Oops something went wrong</h1>
-		<p class="mb-8">Please use the navigation to find your way back</p>
-		<Image src={errorImg} alt="A sad pepe meme" loading="eager" />
+	<div class="flex flex-col items-center py-8 text-center">
+		<span class="chapter-badge mb-4">CH. 404</span>
+		<h1 class="title mb-3 text-5xl">Nothing here.</h1>
+		<p class="mb-8 max-w-md font-mono text-xs text-[var(--muted)]">
+			Either the link moved or it only worked on staging. Head back to the{" "}
+			<a class="prose-link text-[var(--ink)]" href="/">index</a>.
+		</p>
+		<div class="border border-[var(--line)] bg-[var(--surface)] p-2">
+			<Image alt="A sad pepe meme" class="max-w-xs" loading="eager" src={errorImg} />
+		</div>
 	</div>
 </PageLayout>

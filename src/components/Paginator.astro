@@ -11,17 +11,15 @@ const { nextUrl, prevUrl } = Astro.props;
 
 {
 	(prevUrl || nextUrl) && (
-		<nav class="mt-8 flex items-center gap-x-4">
+		<nav class="mt-8 flex items-center gap-4 border-t border-[var(--soft-line)] pt-4 font-mono text-xs">
 			{prevUrl && (
-				<a class="hover:text-accent me-auto py-2" data-astro-prefetch href={prevUrl.url}>
-					{prevUrl.srLabel && <span class="sr-only">{prevUrl.srLabel}</span>}
-					{prevUrl.text ? prevUrl.text : "Previous"}
+				<a class="prose-link me-auto" data-astro-prefetch href={prevUrl.url}>
+					{prevUrl.text ?? "← Previous"}
 				</a>
 			)}
 			{nextUrl && (
-				<a class="hover:text-accent ms-auto py-2" data-astro-prefetch href={nextUrl.url}>
-					{nextUrl.srLabel && <span class="sr-only">{nextUrl.srLabel}</span>}
-					{nextUrl.text ? nextUrl.text : "Next"}
+				<a class="prose-link ms-auto" data-astro-prefetch href={nextUrl.url}>
+					{nextUrl.text ?? "Next →"}
 				</a>
 			)}
 		</nav>

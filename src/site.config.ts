@@ -2,9 +2,7 @@ import type { SiteConfig } from "@/types";
 import type { AstroExpressiveCodeOptions } from "astro-expressive-code";
 
 export const siteConfig: SiteConfig = {
-	// Used as both a meta property (src/components/BaseHead.astro L:31 + L:49) & the generated satori png (src/pages/og-image/[slug].png.ts)
-	author: "Mofeoluwa",
-	// Date.prototype.toLocaleDateString() parameters, found in src/utils/date.ts.
+	author: "Mofẹ́olúwa Líjàdù",
 	date: {
 		locale: "en-GB",
 		options: {
@@ -13,60 +11,81 @@ export const siteConfig: SiteConfig = {
 			year: "numeric",
 		},
 	},
-	// Used as the default description meta property and webmanifest description
-	description: "Blog site for Mofeoluwa",
-	// HTML lang property, found in src/layouts/Base.astro L:18 & astro.config.ts L:48
+	description:
+		"Golang engineer and co-founder of theCloaq. Writing about Go concurrency, Postgres internals, and backend systems.",
 	lang: "en-GB",
-	// Meta property, found in src/components/BaseHead.astro L:42
 	ogLocale: "en_GB",
-	// Used to construct the meta title property found in src/components/BaseHead.astro L:11, and webmanifest name found in astro.config.ts L:42
 	title: "mofeoluwa.wtf",
-	// ! Please remember to replace the following site property with your own domain, used in astro.config.ts
 	url: "https://mofeoluwa.wtf/",
 };
 
-// Used to generate links in both the Header & Footer.
 export const menuLinks: { path: string; title: string }[] = [
 	{
 		path: "/",
-		title: "Home",
+		title: "Index",
+	},
+	{
+		path: "/posts/",
+		title: "Writing",
+	},
+	{
+		path: "/zoo/",
+		title: "Zoo",
 	},
 	{
 		path: "/about/",
 		title: "About",
 	},
-	{
-		path: "/posts/",
-		title: "Blog",
-	},
 ];
 
-// https://expressive-code.com/reference/configuration/
 export const expressiveCodeOptions: AstroExpressiveCodeOptions = {
+	defaultProps: {
+		frame: "code",
+	},
 	styleOverrides: {
-		borderRadius: "4px",
+		borderRadius: "2px",
+		borderWidth: "1px",
+		borderColor: ({ theme }) => (theme.type === "dark" ? "#262624" : "#e2e1da"),
+		codeBackground: ({ theme }) => (theme.type === "dark" ? "#161618" : "#f6f5f0"),
 		codeFontFamily:
-			'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;',
-		codeFontSize: "0.875rem",
-		codeLineHeight: "1.7142857rem",
+			'"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+		codeFontSize: "0.78rem",
+		codeLineHeight: "1.65",
+		codePaddingBlock: "0.9rem",
 		codePaddingInline: "1rem",
 		frames: {
 			frameBoxShadowCssValue: "none",
+			editorBackground: ({ theme }) => (theme.type === "dark" ? "#161618" : "#f6f5f0"),
+			terminalBackground: ({ theme }) => (theme.type === "dark" ? "#161618" : "#f6f5f0"),
+			terminalTitlebarBackground: ({ theme }) => (theme.type === "dark" ? "#1c1c1f" : "#efeee8"),
+			terminalTitlebarBorderBottomColor: ({ theme }) =>
+				theme.type === "dark" ? "#262624" : "#e2e1da",
+			editorTabBarBackground: ({ theme }) => (theme.type === "dark" ? "#1c1c1f" : "#efeee8"),
+			editorActiveTabBackground: ({ theme }) => (theme.type === "dark" ? "#161618" : "#f6f5f0"),
+			editorActiveTabIndicatorTopColor: ({ theme }) =>
+				theme.type === "dark" ? "#ef5a4b" : "#d13b2e",
+			editorTabBarBorderBottomColor: ({ theme }) =>
+				theme.type === "dark" ? "#262624" : "#e2e1da",
+			inlineButtonBackground: ({ theme }) => (theme.type === "dark" ? "#1f1f22" : "#efeee8"),
+			inlineButtonBorder: ({ theme }) => (theme.type === "dark" ? "#343430" : "#d8d7cf"),
+			inlineButtonForeground: ({ theme }) => (theme.type === "dark" ? "#b8b7ae" : "#4f4f4a"),
+			inlineButtonBackgroundHoverOrFocusOpacity: "0.95",
+			tooltipSuccessBackground: ({ theme }) => (theme.type === "dark" ? "#ef5a4b" : "#d13b2e"),
+			tooltipSuccessForeground: "#ffffff",
 		},
+		uiFontFamily:
+			'"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+		uiFontSize: "0.68rem",
 		uiLineHeight: "inherit",
 	},
 	themeCssSelector(theme, { styleVariants }) {
-		// If one dark and one light theme are available
-		// generate theme CSS selectors compatible with cactus-theme dark mode switch
 		if (styleVariants.length >= 2) {
 			const baseTheme = styleVariants[0]?.theme;
 			const altTheme = styleVariants.find((v) => v.theme.type !== baseTheme?.type)?.theme;
 			if (theme === baseTheme || theme === altTheme) return `[data-theme='${theme.type}']`;
 		}
-		// return default selector
 		return `[data-theme="${theme.name}"]`;
 	},
-	// One dark, one light theme => https://expressive-code.com/guides/themes/#available-themes
-	themes: ["dracula", "github-light"],
+	themes: ["vitesse-dark", "vitesse-light"],
 	useThemedScrollbars: false,
 };

@@ -1,0 +1,166 @@
+---
+import { ANILIST_PROFILE_URL, ANILIST_USERNAME, getAnimeCatalogue } from "@/data/anilist";
+import PageLayout from "@/layouts/Base.astro";
+
+const { entries: animeList, source } = await getAnimeCatalogue();
+const total = animeList.length;
+const completed = animeList.filter((a) => a.status === "completed").length;
+const paused = animeList.filter((a) => a.status === "paused").length;
+const watching = animeList.filter((a) => a.status === "watching").length;
+const kinds = [...new Set(animeList.map((a) => a.kind))].sort();
+
+const meta = {
+	description: `Anime watchlist synced from AniList (@${ANILIST_USERNAME}).`,
+	title: "Anime",
+};
+---
+
+<PageLayout meta={meta}>
+	<div class="mb-7 border-b border-[var(--soft-line)] pb-6">
+		<div class="section-kicker mb-5">
+			<span>Watchlist · {source === "anilist" ? "Synced from AniList" : "Local fallback"}</span>
+			<a class="prose-link" href={ANILIST_PROFILE_URL} rel="noreferrer noopener" target="_blank">
+				anilist.co/user/{ANILIST_USERNAME} ↗
+			</a>
+		</div>
+		<h1 class="title mb-3 text-5xl">Anime</h1>
+		<p class="max-w-[54ch] text-[15px] text-[var(--muted)]">
+			{total} logged
+			{watching > 0 && ` · ${watching} watching`}
+			{` · ${completed} completed`}
+			{paused > 0 && ` · ${paused} paused`}. Pulled straight from AniList at build time.
+		</p>
+	</div>
+
+	<div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+		<div aria-label="Filter anime" class="flex flex-wrap gap-1.5" role="group">
+			<button
+				class="anime-filter stack-chip cursor-pointer border-[var(--accent)] text-[var(--accent)]"
+				data-kind="all"
+				type="button"
+			>
+				All ({total})
+			</button>
+			{
+				paused > 0 && (
+					<button class="anime-filter stack-chip cursor-pointer" data-status="paused" type="button">
+						Paused ({paused})
+					</button>
+				)
+			}
+			{
+				kinds.map((k) => (
+					<button class="anime-filter stack-chip cursor-pointer" data-kind={k} type="button">
+						{k}
+					</button>
+				))
+			}
+		</div>
+
+		<input
+			aria-label="Filter anime by title"
+			class="w-full border border-[var(--soft-line)] bg-[var(--surface)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--accent)] sm:w-44"
+			id="anime-search"
+			placeholder="Filter titles..."
+			type="search"
+		/>
+	</div>
+
+	<ol class="divide-y divide-[var(--soft-line)] pb-8" id="anime-list">
+		{
+			animeList.map((entry, idx) => (
+				<li
+					class="anime-row grid grid-cols-[2.2rem_1fr_auto] items-baseline gap-3 py-3 transition-transform duration-150 hover:translate-x-1"
+					data-kind={entry.kind}
+					data-status={entry.status}
+					data-title={entry.title.toLowerCase()}
+				>
+					<span class="font-mono text-[11px] text-[var(--accent)]">
+						{String(idx + 1).padStart(2, "0")}
+					</span>
+					<div>
+						{entry.url ? (
+							<a
+								class="prose-link font-medium text-[var(--ink)]"
+								href={entry.url}
+								rel="noreferrer noopener"
+								target="_blank"
+							>
+								{entry.title}
+							</a>
+						) : (
+							<span class="font-medium text-[var(--ink)]">{entry.title}</span>
+						)}
+						{entry.note && (
+							<span class="mt-0.5 block text-[12.5px] text-[var(--muted)]">{entry.note}</span>
+						)}
+					</div>
+					<div class="flex items-center gap-2 font-mono text-[10.5px] uppercase">
+						<span class="hidden text-[var(--muted)] sm:inline">{entry.kind}</span>
+						{entry.status === "paused" ? (
+							<span class="border border-[var(--accent)] px-1.5 py-0.5 text-[var(--accent)]">
+								paused
+							</span>
+						) : (
+							<span class="text-[var(--muted)]">✓</span>
+						)}
+					</div>
+				</li>
+			))
+		}
+	</ol>
+
+	<p class="hidden pb-8 font-mono text-xs text-[var(--muted)]" id="anime-empty">
+		No matching titles in the catalogue.
+	</p>
+</PageLayout>
+
+<script>
+	function initAnime() {
+		const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(".anime-filter"));
+		const rows = Array.from(document.querySelectorAll<HTMLLIElement>(".anime-row"));
+		const input = document.getElementById("anime-search") as HTMLInputElement | null;
+		const empty = document.getElementById("anime-empty");
+		if (!buttons.length || !rows.length) return;
+
+		let activeKind = "all";
+		let activeStatus = "";
+
+		function apply() {
+			const q = input?.value.trim().toLowerCase() ?? "";
+			let shown = 0;
+			rows.forEach((row) => {
+				const matchesKind = activeKind === "all" || row.dataset.kind === activeKind;
+				const matchesStatus = !activeStatus || row.dataset.status === activeStatus;
+				const matchesQuery = !q || (row.dataset.title ?? "").includes(q);
+				const show = matchesKind && matchesStatus && matchesQuery;
+				row.classList.toggle("hidden", !show);
+				if (show) shown += 1;
+			});
+			empty?.classList.toggle("hidden", shown > 0);
+		}
+
+		buttons.forEach((btn) => {
+			if (btn.dataset.bound === "true") return;
+			btn.dataset.bound = "true";
+			btn.addEventListener("click", () => {
+				buttons.forEach((b) => {
+					b.classList.remove("border-[var(--accent)]", "text-[var(--accent)]");
+				});
+				btn.classList.add("border-[var(--accent)]", "text-[var(--accent)]");
+				activeKind = btn.dataset.kind ?? "all";
+				activeStatus = btn.dataset.status ?? "";
+				if (activeStatus) activeKind = "all";
+				apply();
+			});
+		});
+
+		if (input && input.dataset.bound !== "true") {
+			input.dataset.bound = "true";
+			input.addEventListener("input", apply);
+		}
+	}
+
+	initAnime();
+	document.addEventListener("astro:after-swap", initAnime);
+</script>

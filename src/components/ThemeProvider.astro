@@ -1,44 +1,42 @@
-{/* Inlined to avoid FOUC. This is a parser blocking script. */}
+{/* Single source of truth for theme state. Runs synchronously in <head> to prevent FOUC and desync. */}
 <script is:inline>
-	const lightModePref = window.matchMedia("(prefers-color-scheme: light)");
+	(() => {
+		const KEY = "theme";
+		const mq = window.matchMedia("(prefers-color-scheme: dark)");
 
-	function getUserPref() {
-		const storedTheme = typeof localStorage !== "undefined" && localStorage.getItem("theme");
-		return storedTheme || (lightModePref.matches ? "light" : "dark");
-	}
-
-	function setTheme(newTheme) {
-		if (newTheme !== "light" && newTheme !== "dark") {
-			return console.warn(
-				`Invalid theme value '${newTheme}' received. Expected 'light' or 'dark'.`,
-			);
+		function readPref() {
+			try {
+				const stored = localStorage.getItem(KEY);
+				if (stored === "light" || stored === "dark") return stored;
+			} catch {}
+			return mq.matches ? "dark" : "light";
 		}
 
-		const root = document.documentElement;
-
-		// root already set to newTheme, exit early
-		if (newTheme === root.getAttribute("data-theme")) {
-			return;
+		function apply(theme, persist = false) {
+			const next = theme === "dark" ? "dark" : "light";
+			document.documentElement.setAttribute("data-theme", next);
+			if (persist) {
+				try {
+					localStorage.setItem(KEY, next);
+				} catch {}
+			}
+			window.dispatchEvent(new CustomEvent("mofe-theme-change", { detail: { theme: next } }));
 		}
 
-		root.setAttribute("data-theme", newTheme);
+		apply(readPref(), false);
 
-		if (typeof localStorage !== "undefined") {
-			localStorage.setItem("theme", newTheme);
-		}
-	}
+		window.__setTheme = (theme) => apply(theme, true);
+		window.__toggleTheme = () => {
+			const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+			apply(current === "dark" ? "light" : "dark", true);
+		};
 
-	// initial setup
-	setTheme(getUserPref());
+		mq.addEventListener("change", (e) => {
+			try {
+				if (!localStorage.getItem(KEY)) apply(e.matches ? "dark" : "light", false);
+			} catch {}
+		});
 
-	// View Transitions hook to restore theme
-	document.addEventListener("astro:after-swap", () => setTheme(getUserPref()));
-
-	// listen for theme-change custom event, fired in src/components/ThemeToggle.astro
-	document.addEventListener("theme-change", (e) => {
-		setTheme(e.detail.theme);
-	});
-
-	// listen for prefers-color-scheme change.
-	lightModePref.addEventListener("change", (e) => setTheme(e.matches ? "light" : "dark"));
+		document.addEventListener("astro:after-swap", () => apply(readPref(), false));
+	})();
 </script>

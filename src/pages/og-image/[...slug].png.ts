@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import RobotoMonoBold from "@/assets/roboto-mono-700.ttf";
 import RobotoMono from "@/assets/roboto-mono-regular.ttf";
 import { getAllPosts } from "@/data/post";
@@ -8,8 +10,10 @@ import type { APIContext, InferGetStaticPropsType } from "astro";
 import satori, { type SatoriOptions } from "satori";
 import { html } from "satori-html";
 
+const logoPath = path.resolve(process.cwd(), "src/assets/pain.jpg");
+const logoDataUri = `data:image/jpeg;base64,${fs.readFileSync(logoPath).toString("base64")}`;
+
 const ogOptions: SatoriOptions = {
-	// debug: true,
 	fonts: [
 		{
 			data: Buffer.from(RobotoMono),
@@ -29,21 +33,23 @@ const ogOptions: SatoriOptions = {
 };
 
 const markup = (title: string, pubDate: string) =>
-	html`<div tw="flex flex-col w-full h-full bg-[#1d1f21] text-[#c9cacc]">
-		<div tw="flex flex-col flex-1 w-full p-10 justify-center">
-			<p tw="text-2xl mb-6">${pubDate}</p>
-			<h1 tw="text-6xl font-bold leading-snug text-white">${title}</h1>
-		</div>
-		<div tw="flex items-center justify-between w-full p-10 border-t border-[#2bbc89] text-xl">
-			<div tw="flex items-center">
-				<img
-					height="60"
-					width="40"
-					src="https://res.cloudinary.com/dk3zlp2a2/image/upload/v1739291528/oyuubtymxbazz8uag30k.jpg"
-				/>
-				<p tw="ml-3 font-semibold">${siteConfig.title}</p>
+	html`<div tw="flex flex-col w-full h-full bg-[#0c0c0e] p-10">
+		<div tw="flex flex-col w-full h-full bg-[#131315] border border-[#343430] p-12 justify-between">
+			<div tw="flex items-center justify-between w-full border-b border-[#232321] pb-6">
+				<div tw="flex items-center">
+					<span tw="bg-[#ef5a4b] text-white text-xl font-bold px-4 py-1 mr-4">VOL. 01</span>
+					<span tw="text-[#9a9990] text-2xl">${siteConfig.title}</span>
+				</div>
+				<span tw="text-[#9a9990] text-xl">${pubDate}</span>
 			</div>
-			<p>by ${siteConfig.author}</p>
+			<h1 tw="text-5xl font-bold leading-tight text-[#f1f0ea]">${title}</h1>
+			<div tw="flex items-center justify-between w-full border-t border-[#232321] pt-6">
+				<div tw="flex items-center">
+					<img height="64" width="46" src="${logoDataUri}" tw="border border-[#343430]" style="object-fit: cover; object-position: top;" />
+					<span tw="ml-4 text-2xl text-[#f1f0ea]">${siteConfig.author}</span>
+				</div>
+				<span tw="text-xl text-[#ef5a4b]">hardwork is my only jutsu</span>
+			</div>
 		</div>
 	</div>`;
 
@@ -51,14 +57,10 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 export async function GET(context: APIContext) {
 	const { pubDate, title } = context.props as Props;
-
-	const postDate = getFormattedDate(pubDate, {
-		month: "long",
-		weekday: "long",
-	});
+	const postDate = getFormattedDate(pubDate, { month: "long", year: "numeric" });
 	const svg = await satori(markup(title, postDate), ogOptions);
 	const png = new Resvg(svg).render().asPng();
-	return new Response(png, {
+	return new Response(new Uint8Array(png), {
 		headers: {
 			"Cache-Control": "public, max-age=31536000, immutable",
 			"Content-Type": "image/png",

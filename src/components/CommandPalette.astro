@@ -1,0 +1,191 @@
+<dialog
+	aria-label="Command palette"
+	class="cmd-dialog m-auto w-[min(92vw,540px)] border border-[var(--line)] bg-[var(--panel)] p-0 text-[var(--ink)] shadow-2xl backdrop:bg-black/45 backdrop:backdrop-blur-[2px]"
+	id="cmd-palette"
+>
+	<div class="flex items-center gap-2 border-b border-[var(--soft-line)] px-4 py-3">
+		<span class="font-mono text-xs text-[var(--accent)]">&gt;_</span>
+		<input
+			autocomplete="off"
+			class="w-full bg-transparent font-mono text-sm text-[var(--ink)] outline-none placeholder:text-[var(--muted)]"
+			id="cmd-input"
+			placeholder="Search posts or jump to a page..."
+			type="text"
+		/>
+		<button
+			class="cursor-pointer border border-[var(--soft-line)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--muted)]"
+			id="cmd-close"
+			type="button"
+		>
+			ESC
+		</button>
+	</div>
+
+	<div class="max-h-[60vh] overflow-y-auto p-2" id="cmd-results">
+		<div class="px-2 pt-1 pb-2 font-mono text-[10px] tracking-wider text-[var(--muted)] uppercase">
+			Quick actions
+		</div>
+		<a class="cmd-item" href="/">
+			<span>Index</span>
+			<span class="font-mono text-[11px] text-[var(--muted)]">/</span>
+		</a>
+		<a class="cmd-item" href="/posts/">
+			<span>All Writing</span>
+			<span class="font-mono text-[11px] text-[var(--muted)]">/posts/</span>
+		</a>
+		<a class="cmd-item" href="/zoo/">
+			<span>Future Zoo</span>
+			<span class="font-mono text-[11px] text-[var(--muted)]">/zoo/</span>
+		</a>
+		<a class="cmd-item" href="/anime/">
+			<span>Anime Catalogue</span>
+			<span class="font-mono text-[11px] text-[var(--muted)]">/anime/</span>
+		</a>
+		<a class="cmd-item" href="/about/">
+			<span>About Mofeoluwa</span>
+			<span class="font-mono text-[11px] text-[var(--muted)]">/about/</span>
+		</a>
+		<a class="cmd-item" href="https://www.thecloaq.com" rel="noreferrer noopener" target="_blank">
+			<span>Visit theCloaq</span>
+			<span class="font-mono text-[11px] text-[var(--accent)]">↗</span>
+		</a>
+		<button class="cmd-item w-full text-left" id="cmd-theme" type="button">
+			<span>Toggle Light / Dark theme</span>
+			<span class="font-mono text-[11px] text-[var(--muted)]">T</span>
+		</button>
+		<button class="cmd-item w-full text-left" id="cmd-email" type="button">
+			<span>Copy email (hello@mofeoluwa.wtf)</span>
+			<span class="font-mono text-[11px] text-[var(--muted)]" id="cmd-email-hint">copy</span>
+		</button>
+	</div>
+</dialog>
+
+<script>
+	declare global {
+		interface Window {
+			__toggleTheme?: () => void;
+		}
+	}
+
+	interface PagefindResult {
+		url: string;
+		meta?: { title?: string };
+		excerpt?: string;
+	}
+
+	interface PagefindAPI {
+		search: (query: string) => Promise<{
+			results: Array<{ data: () => Promise<PagefindResult> }>;
+		}>;
+	}
+
+	let pagefind: PagefindAPI | null = null;
+	let pagefindFailed = false;
+
+	async function loadPagefind() {
+		if (pagefind || pagefindFailed) return pagefind;
+		try {
+			const pfPath = "/pagefind/pagefind.js";
+			pagefind = (await import(/* @vite-ignore */ pfPath)) as PagefindAPI;
+			return pagefind;
+		} catch {
+			pagefindFailed = true;
+			return null;
+		}
+	}
+
+	function initCmd() {
+		const dialog = document.getElementById("cmd-palette") as HTMLDialogElement | null;
+		const input = document.getElementById("cmd-input") as HTMLInputElement | null;
+		const results = document.getElementById("cmd-results");
+		const closeBtn = document.getElementById("cmd-close");
+		const themeBtn = document.getElementById("cmd-theme");
+		const emailBtn = document.getElementById("cmd-email");
+		const emailHint = document.getElementById("cmd-email-hint");
+		if (!dialog || !input || !results || dialog.dataset.bound === "true") return;
+		dialog.dataset.bound = "true";
+
+		const defaultHTML = results.innerHTML;
+
+		function wireStaticActions() {
+			document.getElementById("cmd-theme")?.addEventListener("click", () => {
+				window.__toggleTheme?.();
+				dialog?.close();
+			});
+			document.getElementById("cmd-email")?.addEventListener("click", async () => {
+				try {
+					await navigator.clipboard.writeText("hello@mofeoluwa.wtf");
+					const hint = document.getElementById("cmd-email-hint");
+					if (hint) hint.textContent = "copied!";
+				} catch {}
+			});
+		}
+
+		function open() {
+			dialog?.showModal();
+			input?.focus();
+			void loadPagefind();
+		}
+
+		document.querySelectorAll("[data-open-cmd]").forEach((btn) => {
+			btn.addEventListener("click", open);
+		});
+		closeBtn?.addEventListener("click", () => dialog.close());
+		themeBtn?.addEventListener("click", () => {
+			window.__toggleTheme?.();
+			dialog.close();
+		});
+		emailBtn?.addEventListener("click", async () => {
+			try {
+				await navigator.clipboard.writeText("hello@mofeoluwa.wtf");
+				if (emailHint) emailHint.textContent = "copied!";
+			} catch {}
+		});
+
+		dialog.addEventListener("click", (e) => {
+			if (e.target === dialog) dialog.close();
+		});
+
+		document.addEventListener("keydown", (e) => {
+			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+				e.preventDefault();
+				if (dialog.open) dialog.close();
+				else open();
+			}
+		});
+
+		input.addEventListener("input", async () => {
+			const q = input.value.trim();
+			if (!q) {
+				results.innerHTML = defaultHTML;
+				wireStaticActions();
+				return;
+			}
+			const pf = await loadPagefind();
+			if (!pf) {
+				results.innerHTML = `<div class="px-3 py-4 font-mono text-xs text-[var(--muted)]">Full-text search index is generated on production builds (<code>pnpm build</code>).</div>`;
+				return;
+			}
+			const search = await pf.search(q);
+			const items = await Promise.all(search.results.slice(0, 6).map((r) => r.data()));
+			if (!items.length) {
+				results.innerHTML = `<div class="px-3 py-4 font-mono text-xs text-[var(--muted)]">No matches for "${q.replace(/</g, "&lt;")}".</div>`;
+				return;
+			}
+			results.innerHTML =
+				`<div class="px-2 pt-1 pb-2 font-mono text-[10px] tracking-wider text-[var(--muted)] uppercase">Search results</div>` +
+				items
+					.map(
+						(item) =>
+							`<a class="cmd-item flex-col !items-start !gap-0.5" href="${item.url}">
+								<span class="font-medium">${item.meta?.title ?? item.url}</span>
+								<span class="line-clamp-1 font-mono text-[11px] text-[var(--muted)]">${item.url}</span>
+							</a>`,
+					)
+					.join("");
+		});
+	}
+
+	initCmd();
+	document.addEventListener("astro:after-swap", initCmd);
+</script>
