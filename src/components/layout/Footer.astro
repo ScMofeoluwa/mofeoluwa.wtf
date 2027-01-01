@@ -6,32 +6,30 @@ const year = new Date().getFullYear();
 	class="mt-auto border-t border-[var(--line)] pt-5 font-mono text-[11.5px] text-[var(--muted)]"
 >
 	<div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-		<p>
-			<strong class="font-medium text-[var(--ink)]">say hello:</strong>
-			<a class="prose-link ms-1" href="mailto:hello@mofeoluwa.wtf">hello@mofeoluwa.wtf</a>
-			<span class="mx-1.5 opacity-50">·</span>
+		<div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+			<a class="whitespace-nowrap transition-colors hover:text-[var(--accent)]" href="mailto:hello@mofeoluwa.wtf">
+				hello@mofeoluwa.wtf
+			</a>
 			<a
-				class="prose-link"
+				class="whitespace-nowrap transition-colors hover:text-[var(--accent)]"
 				href="https://github.com/scmofeoluwa"
 				rel="noreferrer noopener"
 				target="_blank"
 			>
-				github ↗
+				github
 			</a>
-			<span class="mx-1.5 opacity-50">·</span>
 			<a
-				class="prose-link"
+				class="whitespace-nowrap transition-colors hover:text-[var(--accent)]"
 				href="https://twitter.com/scmofeoluwa"
 				rel="noreferrer noopener"
 				target="_blank"
 			>
-				x ↗
+				x
 			</a>
-			<span class="mx-1.5 opacity-50">·</span>
-			<a class="prose-link" href="/rss.xml">rss</a>
-		</p>
-		<p class="opacity-80">
-			© {year} mofeoluwa · <span class="text-[var(--ink)]">arena</span>
-		</p>
+			<a class="whitespace-nowrap transition-colors hover:text-[var(--accent)]" href="/rss.xml">
+				rss
+			</a>
+		</div>
+		<p class="whitespace-nowrap opacity-75">© {year} mofeoluwa</p>
 	</div>
 </footer>
