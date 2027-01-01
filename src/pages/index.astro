@@ -14,47 +14,30 @@ const totalPosts = allPosts.length;
 
 <PageLayout meta={{ title: "Home" }}>
 	{/* Hero */}
-	<section class="grid gap-8 border-b border-[var(--soft-line)] pb-9 sm:grid-cols-[1fr_132px] sm:items-start">
-		<div>
-			<div class="mb-3 flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wide text-[var(--muted)]">
-				<span class="inline-flex h-4.5 w-4.5 items-center justify-center border border-[var(--accent)] font-serif text-[10px] text-[var(--accent)]">
+	<section class="grid grid-cols-[1fr_76px] items-start gap-x-4 gap-y-4 border-b border-[var(--soft-line)] pb-8 sm:grid-cols-[1fr_116px] sm:gap-x-8 sm:gap-y-0 sm:pb-9">
+		<div class="min-w-0">
+			<div class="mb-2.5 flex flex-wrap items-center gap-2 font-mono text-[10.5px] tracking-wide text-[var(--muted)] sm:mb-3 sm:text-[11px]">
+				<span class="inline-flex h-4.5 w-4.5 shrink-0 items-center justify-center border border-[var(--accent)] font-serif text-[10px] text-[var(--accent)]">
 					印
 				</span>
 				<span>hardwork is my only <button class="dotted-trigger" id="jutsu-btn" type="button">jutsu</button></span>
 			</div>
 
-			<h1 class="title mb-4 text-[clamp(2.5rem,6vw,3.6rem)]">
+			<h1 class="title text-[clamp(2.35rem,9vw,3.6rem)] sm:mb-4">
 				Mofeoluwa <em class="italic text-[var(--accent)]">Lijadu</em>
 			</h1>
-
-			<p class="max-w-[54ch] text-[15px] leading-[1.72] text-[var(--muted)]">
-				I go by <span class="font-medium text-[var(--ink)]">Mofẹ́olúwa Líjàdù</span> (<em>“I love
-					God”</em> in Yorùbá). I'm a Christian and a Golang engineer, currently
-				co-building{" "}
-				<a
-					class="prose-link inline-flex items-baseline gap-1 font-medium text-[var(--ink)]"
-					href="https://www.thecloaq.com"
-					rel="noreferrer noopener"
-					target="_blank"
-				>
-					<span class="inline-block h-2 w-2 translate-y-[-1px] rounded-[2px] bg-[var(--accent)]"></span>
-					theCloaq ↗
-				</a>
-				. I occasionally leave notes here on things I run into, and I plan to own a{" "}
-				<a class="dotted-trigger" href="/zoo/">zoo</a> one day.
-			</p>
 		</div>
 
-		{/* Offset wireframe manga panel stamp (tap to cycle Pain → Shikamaru) */}
-		<div class="flex items-center gap-4 sm:flex-col sm:items-end sm:gap-2">
+		{/* Offset wireframe manga panel stamp (tap to cycle Pain → Shikamaru → Jiraiya → Yami) */}
+		<div class="flex flex-col items-end gap-1.5 sm:row-span-2 sm:gap-2">
 			<div class="relative inline-block">
 				<span
 					aria-hidden="true"
-					class="pointer-events-none absolute -end-1.5 -bottom-1.5 h-full w-full border border-[var(--line)]"
+					class="pointer-events-none absolute -end-1 -bottom-1 h-full w-full border border-[var(--line)] sm:-end-1.5 sm:-bottom-1.5"
 				></span>
 				<button
 					aria-label="Cycle manga panel"
-					class="manga-stamp relative z-10 block h-20 w-16 cursor-pointer overflow-hidden border border-[var(--line)] bg-[var(--surface)] sm:h-32 sm:w-24"
+					class="manga-stamp relative z-10 block h-22 w-16 cursor-pointer overflow-hidden border border-[var(--line)] bg-[var(--surface)] sm:h-32 sm:w-24"
 					id="stamp-btn"
 					title="Tap to swap panel"
 					type="button"
@@ -98,12 +81,29 @@ const totalPosts = allPosts.length;
 				</button>
 			</div>
 			<span
-				class="font-mono text-[10px] tracking-wider whitespace-nowrap text-[var(--muted)] uppercase sm:text-right"
+				class="font-mono text-[9.5px] tracking-wider whitespace-nowrap text-[var(--muted)] uppercase sm:text-right sm:text-[10px]"
 				id="stamp-caption"
 			>
 				pain · swap
 			</span>
 		</div>
+
+		<p class="col-span-2 max-w-[54ch] text-[14.5px] leading-[1.72] text-[var(--muted)] sm:col-span-1 sm:text-[15px]">
+			I go by <span class="font-medium text-[var(--ink)]">Mofẹ́olúwa Líjàdù</span> (<em>“I love
+				God”</em> in Yorùbá). I'm a Christian and a Golang engineer, currently
+			co-building{" "}
+			<a
+				class="prose-link inline-flex items-baseline gap-1 font-medium text-[var(--ink)]"
+				href="https://www.thecloaq.com"
+				rel="noreferrer noopener"
+				target="_blank"
+			>
+				<span class="inline-block h-2 w-2 translate-y-[-1px] rounded-[2px] bg-[var(--accent)]"></span>
+				theCloaq ↗
+			</a>
+			. I occasionally leave notes here on things I run into, and I plan to own a{" "}
+			<a class="dotted-trigger" href="/zoo/">zoo</a> one day.
+		</p>
 	</section>
 
 	{/* Chapters / Writing */}
