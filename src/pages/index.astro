@@ -14,30 +14,30 @@ const totalPosts = allPosts.length;
 
 <PageLayout meta={{ title: "Home" }}>
 	{/* Hero */}
-	<section class="grid grid-cols-[1fr_76px] items-start gap-x-4 gap-y-4 border-b border-[var(--soft-line)] pb-8 sm:grid-cols-[1fr_116px] sm:gap-x-8 sm:gap-y-0 sm:pb-9">
-		<div class="flex min-w-0 flex-col justify-between self-stretch pb-0.5 sm:pb-2">
-			<div class="flex flex-wrap items-center gap-2 font-mono text-[10.5px] tracking-wide text-[var(--muted)] sm:text-[11px]">
+	<section class="grid grid-cols-[1fr_72px] items-center gap-x-4 gap-y-4 border-b border-[var(--soft-line)] pb-8 sm:grid-cols-[1fr_108px] sm:items-start sm:gap-x-10 sm:gap-y-0 sm:pb-9">
+		<div class="min-w-0 sm:pt-1">
+			<div class="mb-2 flex flex-wrap items-center gap-2 font-mono text-[10.5px] tracking-wide text-[var(--muted)] sm:mb-3 sm:text-[11px]">
 				<span class="inline-flex h-4.5 w-4.5 shrink-0 items-center justify-center border border-[var(--accent)] font-serif text-[10px] text-[var(--accent)]">
 					印
 				</span>
 				<span>hardwork is my only <button class="dotted-trigger" id="jutsu-btn" type="button">jutsu</button></span>
 			</div>
 
-			<h1 class="title mt-4 text-[clamp(2.35rem,9vw,3.6rem)] sm:mt-0 sm:mb-1">
+			<h1 class="title text-[clamp(2.25rem,8.5vw,3.6rem)] sm:mb-3.5">
 				Mofeoluwa <em class="italic text-[var(--accent)]">Lijadu</em>
 			</h1>
 		</div>
 
-		{/* Offset wireframe manga panel stamp (tap to cycle Pain → Shikamaru → Jiraiya → Yami) */}
-		<div class="flex flex-col items-end gap-1.5 sm:row-span-2 sm:gap-2">
-			<div class="relative inline-block">
+		{/* Offset wireframe manga panel stamp — inner right padding keeps offset flush with column edge */}
+		<div class="flex flex-col items-end gap-2 sm:row-span-2">
+			<div class="relative inline-block pe-1 pb-1 sm:pe-1.5 sm:pb-1.5">
 				<span
 					aria-hidden="true"
-					class="pointer-events-none absolute -end-1 -bottom-1 h-full w-full border border-[var(--line)] sm:-end-1.5 sm:-bottom-1.5"
+					class="pointer-events-none absolute end-0 bottom-0 h-[calc(100%-0.25rem)] w-[calc(100%-0.25rem)] border border-[var(--line)] sm:h-[calc(100%-0.375rem)] sm:w-[calc(100%-0.375rem)]"
 				></span>
 				<button
 					aria-label="Cycle manga panel"
-					class="manga-stamp relative z-10 block h-22 w-16 cursor-pointer overflow-hidden border border-[var(--line)] bg-[var(--surface)] sm:h-32 sm:w-24"
+					class="manga-stamp relative z-10 block h-21 w-16 cursor-pointer overflow-hidden border border-[var(--line)] bg-[var(--surface)] sm:h-32 sm:w-24"
 					id="stamp-btn"
 					title="Tap to swap panel"
 					type="button"
@@ -88,10 +88,9 @@ const totalPosts = allPosts.length;
 			</span>
 		</div>
 
-		<p class="col-span-2 max-w-[54ch] text-[14.5px] leading-[1.72] text-[var(--muted)] sm:col-span-1 sm:text-[15px]">
+		<p class="col-span-2 max-w-[60ch] text-[14.5px] leading-[1.72] text-[var(--muted)] sm:col-span-1 sm:text-[15px]">
 			I go by <span class="font-medium text-[var(--ink)]">Mofẹ́olúwa Líjàdù</span> (<em>“I love
-				God”</em> in Yorùbá). I'm a Christian and a Golang engineer, currently
-			co-building{" "}
+				God”</em> in Yorùbá). I'm a Christian and a Golang engineer, currently co-building{" "}
 			<a
 				class="prose-link inline-flex items-baseline gap-1 font-medium text-[var(--ink)]"
 				href="https://www.thecloaq.com"
@@ -100,8 +99,7 @@ const totalPosts = allPosts.length;
 			>
 				<span class="inline-block h-2 w-2 translate-y-[-1px] rounded-[2px] bg-[var(--accent)]"></span>
 				theCloaq ↗
-			</a>
-			. I occasionally leave notes here on things I run into, and I plan to own a{" "}
+			</a>. I occasionally leave notes here on things I run into, and I plan to own a{" "}
 			<a class="dotted-trigger" href="/zoo/">zoo</a> one day.
 		</p>
 	</section>
