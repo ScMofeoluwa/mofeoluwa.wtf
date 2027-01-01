@@ -10,8 +10,7 @@ const { articleDate, description, ogImage, title } = Astro.props;
 
 const siteTitle = title === "Home" ? siteConfig.title : `${title} · ${siteConfig.title}`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const ogOrigin = "https://mofeoluwa-wtf.pages.dev";
-const socialImageURL = new URL(ogImage ? ogImage : "/og-image/home.png", ogOrigin).href;
+const socialImageURL = new URL(ogImage ? ogImage : "/og-image/home.png", Astro.site).href;
 ---
 
 <meta charset="utf-8" />
